@@ -993,7 +993,9 @@ pub fn is_functional(version: Version, width: i16, x: i16, y: i16) -> bool {
             let non_alignment_test = x == 6 || y == 6 || // Timing patterns
                     (x < 9 && y < 9) ||                  // Top-left finder pattern
                     (x < 9 && y >= width-8) ||           // Bottom-left finder pattern
-                    (x >= width-8 && y < 9); // Top-right finder pattern
+                    (x >= width-8 && y < 9) ||           // Top-right finder pattern
+                    (a >= 7 && ((x < 6 && (width-11..=width-9).contains(&y)) || // Bottom-left version info
+                                (y < 6 && (width-11..=width-9).contains(&x)))); // Top-right version info
             match a {
                 _ if non_alignment_test => true,
                 1 => false,
@@ -1112,8 +1114,8 @@ mod all_functional_patterns_tests {
         assert!(is_functional(version, version.width(), 22, 22));
         assert!(is_functional(version, version.width(), 8, 8));
         assert!(!is_functional(version, version.width(), 19, 5));
-        assert!(!is_functional(version, version.width(), 36, 3));
-        assert!(!is_functional(version, version.width(), 4, 36));
+        assert!(is_functional(version, version.width(), 36, 3));
+        assert!(is_functional(version, version.width(), 4, 36));
         assert!(is_functional(version, version.width(), 38, 38));
     }
 
