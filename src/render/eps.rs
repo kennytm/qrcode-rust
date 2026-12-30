@@ -76,12 +76,27 @@ impl RenderCanvas for Canvas {
     }
 
     fn draw_dark_rect(&mut self, left: u32, top: u32, width: u32, height: u32) {
-        let bottom = self.height - top;
+        let bottom = self.height.saturating_sub(top).saturating_sub(height);
         writeln!(self.eps, "{left} {bottom} {width} {height} rectfill").unwrap();
     }
 
     fn into_image(mut self) -> String {
         self.eps.push_str("%%EOF");
         self.eps
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dark_rect_bottom_is_below_top_edge() {
+        let mut canvas = Canvas::new(10, 10, Color::default(), Color::default());
+        canvas.draw_dark_rect(2, 0, 3, 1);
+        canvas.draw_dark_rect(2, 9, 3, 1);
+        let eps = canvas.into_image();
+        assert!(eps.contains("2 9 3 1 rectfill"), "{eps}");
+        assert!(eps.contains("2 0 3 1 rectfill"), "{eps}");
     }
 }
